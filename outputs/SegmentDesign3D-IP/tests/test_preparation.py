@@ -91,18 +91,18 @@ class InterfaceTests(unittest.TestCase):
         with patch("backend_client.requests.request") as request:
             app = AppTest.from_file(str(self.path)).run()
         self.assertEqual(len(app.exception), 0)
-        self.assertTrue(app.button[0].disabled)
+        self.assertTrue(app.button(key="prepare_parts").disabled)
         request.assert_not_called()
 
     def test_upload_and_request_produce_name_and_parts_then_clear_stale_plan(self):
         app = AppTest.from_file(str(self.path)).run()
         app.get("file_uploader")[0].set_value(("wrench.glb", self.glb, "model/gltf-binary")).run()
         app.text_area[0].set_value("Make the handle longer.").run()
-        self.assertFalse(app.button[0].disabled)
+        self.assertFalse(app.button(key="prepare_parts").disabled)
         with patch.object(BackendClient, "register", return_value={"model_id": "a" * 32}) as register:
             with patch.object(BackendClient, "recognize", return_value={"object_name": "\u30ec\u30f3\u30c1"}):
                 with patch.object(BackendClient, "plan", return_value=part_plan()):
-                    app.button[0].click().run()
+                    app.button(key="prepare_parts").click().run()
         self.assertEqual(len(app.exception), 0)
         self.assertEqual(len(app.dataframe), 1)
         self.assertEqual(app.dataframe[0].value["パーツ名"].tolist(), ["handle", "head"])
@@ -119,7 +119,7 @@ class InterfaceTests(unittest.TestCase):
         app.get("file_uploader")[0].set_value(("bad.glb", b"not a glb", "model/gltf-binary")).run()
         app.text_area[0].set_value("Make it longer.").run()
         self.assertEqual(len(app.exception), 0)
-        self.assertTrue(app.button[0].disabled)
+        self.assertTrue(app.button(key="prepare_parts").disabled)
         self.assertEqual(len(app.error), 1)
 
 

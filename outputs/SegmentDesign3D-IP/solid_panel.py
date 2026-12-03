@@ -4,7 +4,7 @@ import json
 from dataclasses import replace
 
 import numpy as np
-import streamlit as st
+from i18n import st
 
 from boolean_union import UnionResult, export_union_glb, export_union_npz, export_union_stl, union_parts, union_payload, validate_solid
 from capping import METHOD as CAP_METHOD, TRIANGULATIONS, cap_parts, capped_payloads, export_capped_glb, export_capped_npz

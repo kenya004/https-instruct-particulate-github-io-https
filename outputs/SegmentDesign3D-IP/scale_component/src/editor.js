@@ -11,6 +11,7 @@ import { highlightPositions } from "./overlap_highlights.js";
 import { bindZeroDetent } from "./zero_detent.js";
 import { evaluateConnections } from "./connection_constraints.js";
 import { PARAMETERS, applyParameterVisibility } from "./edit_controls.js";
+import { setLanguage, translate, localizedText, localizedAttribute, localizeDocument } from './i18n.js';
 
 const viewport = document.getElementById("viewport");
 const sliderList = document.getElementById("sliders");
@@ -66,7 +67,7 @@ createIcons({ icons: { RotateCcw, Focus } });
 function showError(error) {
   console.error("Part editor render failed", error);
   errorBox.hidden = false;
-  errorBox.textContent = `3D表示を開始できません：${error.message || error}`;
+  localizedText(errorBox, `3D表示を開始できません：${error.message || error}`);
   Streamlit.setFrameHeight(document.getElementById("workspace").offsetHeight + 4);
 }
 
@@ -76,7 +77,7 @@ try {
   renderer.setClearColor(0xf8fafb);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   viewport.appendChild(renderer.domElement);
-  renderer.domElement.setAttribute("aria-label", "パーツ編集の3D表示");
+  localizedAttribute(renderer.domElement, 'aria-label', "パーツ編集の3D表示");
   renderer.domElement.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     showError(new Error("WebGLの接続が失われました。画面を再読み込みしてください。"));
@@ -156,9 +157,9 @@ function updateConnectionPreview(result) {
     sliderList.parentElement.insertBefore(connectionStatus, sliderList);
   }
   connectionStatus.hidden = false;
-  connectionStatus.textContent = result.valid
+  localizedText(connectionStatus, result.valid
     ? "閉鎖したパーツを移動中です。移動後に③「接続部を延長する」を押してください。"
-    : "閉鎖結果の表示データを確認してください。移動操作は続けられます。";
+    : "閉鎖結果の表示データを確認してください。移動操作は続けられます。");
   const visible = new Set();
   if (group) for (const part of partData) {
     const id = String(part.part_id), derived = result.preview.parts[id];
@@ -170,7 +171,7 @@ function updateConnectionPreview(result) {
         color: part.color, metalness: .02, roughness: .8, side: THREE.DoubleSide,
         polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
       }));
-      mesh.name = `${part.name} 接続面`;
+      mesh.name = translate(`${part.name} 接続面`);
       group.add(mesh);
       connectionMeshes.set(id, mesh);
     }
@@ -295,7 +296,7 @@ function updateOverlapHighlights() {
     overlay.visible = showOverlaps && !pendingOverlaps;
   }
   const status = document.getElementById("overlap-status");
-  status.textContent = showOverlaps && pendingOverlaps ? "操作終了後に重なり表示を更新します" : overlapStatus;
+  localizedText(status, showOverlaps && pendingOverlaps ? "操作終了後に重なり表示を更新します" : overlapStatus);
 }
 
 function updateScale(partId, value, redraw = true) {
@@ -451,7 +452,7 @@ function rebuild(args) {
     swatch.style.backgroundColor = part.color;
     const label = document.createElement("label");
     label.className = "part-name";
-    label.textContent = part.name;
+    localizedText(label, part.name);
     label.htmlFor = `scale-${id}`;
     const output = document.createElement("output");
     output.htmlFor = `scale-${id}`;
@@ -463,7 +464,7 @@ function rebuild(args) {
     input.step = String(SCALE_STEP);
     input.value = String(scales[id] ?? 1);
     input.disabled = empty;
-    input.setAttribute("aria-label", part.name);
+    localizedAttribute(input, 'aria-label', part.name);
     input.addEventListener("pointerdown", () => { dragging = true; });
     input.addEventListener("input", () => updateScale(id, Number(input.value)));
     input.addEventListener("change", commit);
@@ -473,7 +474,7 @@ function rebuild(args) {
     if (empty) {
       const note = document.createElement("div");
       note.className = "empty-label";
-      note.textContent = "面なし";
+      localizedText(note, "面なし");
       row.appendChild(note);
     }
     const endpoints = document.createElement("div");
@@ -488,8 +489,8 @@ function rebuild(args) {
     row.appendChild(endpoints);
     const motionLabel = document.createElement("div");
     motionLabel.className = "empty-label";
-    motionLabel.textContent = boundaryMotion.parts[id]
-      ? `断面固定移動（遷移 ${Math.round(boundaryMotion.parts[id].ratio * 100)}%）` : "全体移動";
+    localizedText(motionLabel, boundaryMotion.parts[id]
+      ? `断面固定移動（遷移 ${Math.round(boundaryMotion.parts[id].ratio * 100)}%）` : "全体移動");
     row.appendChild(motionLabel);
     const moveInputs = [], moveOutputs = [], moveDetents = [], moveControls = [];
     for (const [axis, name] of ["X", "Y", "Z"].entries()) {
@@ -500,7 +501,7 @@ function rebuild(args) {
       const moveHeading = document.createElement("div");
       moveHeading.className = "translation-heading";
       const moveLabel = document.createElement("label");
-      moveLabel.textContent = `${labelName} 移動`;
+      localizedText(moveLabel, `${labelName} 移動`);
       moveLabel.htmlFor = `move-${id}-${name}`;
       const moveOutput = document.createElement("output");
       moveOutput.htmlFor = moveLabel.htmlFor;
@@ -511,8 +512,8 @@ function rebuild(args) {
       moveInput.max = String(movement.limit);
       moveInput.step = String(movement.step);
       moveInput.disabled = empty;
-      moveInput.setAttribute("aria-label", `${part.name} ${labelName}移動`);
-      moveInput.title = "0付近で吸着します。矢印キーで細かく調整できます。";
+      localizedAttribute(moveInput, 'aria-label', `${part.name} ${labelName}移動`);
+      localizedAttribute(moveInput, 'title', "0付近で吸着します。矢印キーで細かく調整できます。");
       moveDetents.push(bindZeroDetent(moveInput, value => updateOffset(id, axis, value), () => { dragging = true; }));
       moveInput.addEventListener("change", commit);
       moveHeading.append(moveLabel, moveOutput);
@@ -627,6 +628,7 @@ new ResizeObserver(resize).observe(document.getElementById("workspace"));
 
 Streamlit.events.addEventListener(Streamlit.RENDER_EVENT, (event) => {
   try {
+    setLanguage(event.detail?.args?.ui_language, event.detail?.args?.ui_translations);
     const args = normalizeEditorArgs(event.detail?.args);
     if (args.source_key !== sourceKey || args.controls_key !== controlsKey || args.blending_key !== blendingKey || args.motion_key !== motionKey || args.up_dir !== viewUpDir || args.movement_key !== movementKey) rebuild(args);
     else {
@@ -665,7 +667,8 @@ Streamlit.events.addEventListener(Streamlit.RENDER_EVENT, (event) => {
     }
     const compatibility = document.getElementById("compatibility");
     compatibility.hidden = args.supports_movement;
-    compatibility.textContent = args.supports_movement ? "" : "移動機能の更新が反映されていません。Windows側のStreamlitを再起動し、画面を再読み込みしてください。";
+    localizedText(compatibility, args.supports_movement ? "" : "移動機能の更新が反映されていません。Windows側のStreamlitを再起動し、画面を再読み込みしてください。");
+    localizeDocument(document);
     if (renderer && !renderer.getContext().isContextLost()) {
       errorBox.hidden = true;
       errorBox.textContent = "";

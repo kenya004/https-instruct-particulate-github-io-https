@@ -1,3 +1,4 @@
+import { localizedAttribute } from './i18n.js';
 export const PARAMETERS = ['uniform_scale', 'translate_u', 'translate_v', 'translate_n'];
 
 export function normalizeEditControls(value, parts) {
@@ -22,7 +23,7 @@ export function applyParameterVisibility(widget, selection) {
   const parameters = selection.parameters;
   widget.parameters = parameters;
   widget.row.hidden = parameters.length === 0;
-  widget.row.title = selection.reason;
+  localizedAttribute(widget.row, 'title', selection.reason);
   const scale = parameters.includes('uniform_scale');
   widget.input.hidden = widget.output.hidden = widget.endpoints.hidden = !scale;
   widget.input.disabled = widget.empty || !scale;

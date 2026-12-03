@@ -89,6 +89,27 @@ APIキーをWindows側へコピーする必要はありません。
 このAPIには認証機能を設けていないため、PC内の利用に限定します。
 Windows側からはWSLのlocalhost転送を使い、`http://localhost:8004`へ接続します。
 
+## UI表示の英語切替
+
+Windowsのメイン画面右上とサイドバーに言語切替ボタンがあります。固定ラベルはWindowsの`ui_en.json`を使い、生成された日本語の物体名・説明・警告は表示用に翻訳します。元のパーツ構成・セグメント・編集座標は変更しません。
+
+既存APIを`Ctrl+C`で停止し、翻訳用の2ファイルを配置して再起動してください。新しい依存パッケージやAPIキーは不要です。
+
+```bash
+cd ~/git/instruct-particulate
+bundle='/mnt/c/Users/mrkab/Documents/Codex/2026-09-26/https-instruct-particulate-github-io-https/outputs/ip-object-name/ip_object_name'
+cp "$bundle/ui_translation.py" "$bundle/workflow_api.py" ip_object_name/
+source .venv/bin/activate
+export IP_OBJECT_NAME_MODEL=gemini-3.8-flash
+export IP_PART_PLANNER_MODEL=gemini-3.8-flash
+export BLENDER_BIN=/usr/bin/blender
+python -m uvicorn ip_object_name.workflow_api:app --host 127.0.0.1 --port 8004 --workers 1
+```
+
+`POST /ui/translate`へ`{"texts":["翻訳したい表示文"]}`を送り、同じ順序の`translations`を受け取ります。1回32件までをまとめ、既存のパーツ構成用モデルで英訳します。入力文字列は命令として扱わず翻訳対象のデータとして渡します。認識やセグメント、モデル保存先のロックは実行しません。Windows側で翻訳をセッション内に保持し、同じ文章は再送しません。未翻訳の新しい説明があるときだけAPIを呼びます。
+
+この翻訳処理にはGemini APIの利用が発生します。翻訳できない場合は英語で通知し、元の日本語の保存データは保持します。ブラウザの入力欄の要求文や、ダウンロードする元データを英訳して書き換える処理ではありません。
+
 ## 呼び出しの順序
 
 1. `POST /models`へGLB・編集要求・上方向をmultipart/form-dataで送信する。

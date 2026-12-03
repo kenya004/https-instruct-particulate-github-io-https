@@ -2,7 +2,7 @@ from pathlib import Path
 import hashlib
 import io
 
-import streamlit as st
+from i18n import st, language
 import numpy as np
 from streamlit.components.v1 import declare_component
 
@@ -273,9 +273,12 @@ def render_part_editor(result: dict, content: bytes, up_dir: str, analysis=None)
         "移動しても①の蓋を保持します。接続のための移動制限・自動巻き戻しは行いません。接続部の延長は③を押した時に作成します。")
     if motion_ratios and policy is None:
         st.info("断面固定移動を選んでいるパーツがあります。断面を動かして延長を確認する場合は「詳細な形状編集設定 → パーツごとの移動方法」で全体移動を選んでください。")
+    display_strings = {p.name for p in parts} | {s["reason"] for s in controls["parts"].values()}
+    display_translations = {s: value for s, value in st.session_state.get("ui_text_translations", {}).items() if s in display_strings}
     event = _component(
         source_key=source_key, parts=editor_payload(parts), scales=state["scales"],
-        editor_protocol=12, edit_controls=controls, blending=blending, movement_frames=frames, show_movement_axes=show_axes,
+        editor_protocol=13, ui_language=language(), ui_translations=display_translations,
+        edit_controls=controls, blending=blending, movement_frames=frames, show_movement_axes=show_axes,
         solid_connections=solid_payload,
         boundary_motion=motion, motion_key=repr((motion["method"], sorted(motion_ratios.items()), blend_ids)),
         movement_key=f"{frame_mode}:{sorted(choices.items())}",

@@ -1,5 +1,5 @@
 """Use the existing text planner's decisions; never classify mesh geometry."""
-import streamlit as st
+from i18n import st
 
 
 def policy_for(manifest, analysis=None):

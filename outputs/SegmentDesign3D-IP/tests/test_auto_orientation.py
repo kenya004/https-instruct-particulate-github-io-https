@@ -72,7 +72,7 @@ class AutoOrientationTests(unittest.TestCase):
         with patch.object(BackendClient, "register", return_value={"model_id": "a" * 32}) as register, \
              patch.object(BackendClient, "recognize", return_value={"object_name": "物体", "up_dir": "+Z", "orientation": pose}), \
              patch.object(BackendClient, "plan", return_value=part_plan("edit")):
-            app.button[0].click().run()
+            app.button(key="prepare_parts").click().run()
         self.assertEqual(len(app.exception), 0)
         self.assertTrue(register.call_args.kwargs["auto_orient"])
         expected = aligned_mesh_payloads(load_mesh_payloads(content), pose)

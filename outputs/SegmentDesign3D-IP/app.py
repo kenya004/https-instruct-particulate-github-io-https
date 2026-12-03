@@ -6,7 +6,7 @@ import hashlib
 import os
 
 import numpy as np
-import streamlit as st
+from i18n import st, language_button, finish_translations, language
 
 from ui_modules import refresh_ui_modules
 
@@ -35,11 +35,11 @@ from workflow import (
 )
 
 
-st.set_page_config(page_title="SegmentDesign3D IP", layout="wide")
+st.set_page_config(page_title="SegmentDesign3D IP", layout="wide", initial_sidebar_state="expanded")
 st.markdown("""
 <style>
-[data-testid="stToolbar"], [data-testid="stDecoration"], footer {display:none;}
-.block-container {padding:1rem 1.4rem 1.5rem; max-width:1500px;}
+[data-testid="stDecoration"], footer {display:none;}
+.block-container {padding:4.5rem 1.4rem 1.5rem; max-width:1500px;}
 h1 {font-size:1.55rem!important; font-weight:650!important; letter-spacing:0!important;}
 h2 {font-size:1.05rem!important; letter-spacing:0!important;}
 h3 {font-size:1.05rem!important; letter-spacing:0!important;}
@@ -48,9 +48,14 @@ h3 {font-size:1.05rem!important; letter-spacing:0!important;}
 button {border-radius:4px!important;}
 </style>
 """, unsafe_allow_html=True)
-st.title("SegmentDesign3D IP")
+heading, language_control = st.columns([5, 1], gap="small", vertical_alignment="center")
+with heading:
+    st.title("SegmentDesign3D IP")
+with language_control:
+    language_button(key="ui_language_toggle_main")
 
 with st.sidebar:
+    language_button()
     st.subheader("接続設定")
     base_url = st.text_input("推論サーバー", value=os.getenv("IP_BACKEND_URL", "http://localhost:8004"), key="backend_url")
 
@@ -89,7 +94,7 @@ if content is not None:
         preview_error = "GLBを読み込めません。メッシュを含むファイルか確認してください。"
 
 with left:
-    submit = st.button("パーツ構成を作成", icon=":material/account_tree:", type="primary", width="stretch", disabled=not content or not request.strip() or preview_error is not None)
+    submit = st.button("パーツ構成を作成", icon=":material/account_tree:", type="primary", width="stretch", disabled=not content or not request.strip() or preview_error is not None, key="prepare_parts")
     if preview_error:
         st.error(preview_error)
     if submit:
@@ -314,3 +319,9 @@ if plan:
 
 if not editor_present:
     st.session_state.pop("part_editing", None)
+
+if language() == "en":
+    try:
+        finish_translations(BackendClient(base_url))
+    except BackendError as error:
+        st.error(str(error))

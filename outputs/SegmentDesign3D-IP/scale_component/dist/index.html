@@ -49,21 +49,21 @@
 </head>
 <body>
   <main id="workspace">
-    <section class="controls" aria-label="パーツごとの倍率と移動">
+    <section class="controls" aria-label="パーツごとの倍率と移動" data-ui-aria="パーツごとの倍率と移動">
       <div class="tools">
-        <button id="reset" title="編集を初期化" aria-label="編集を初期化"><i data-lucide="rotate-ccw"></i></button>
-        <button id="fit" title="全体を表示" aria-label="全体を表示"><i data-lucide="focus"></i></button>
+        <button id="reset" title="編集を初期化" aria-label="編集を初期化" data-ui-title="編集を初期化" data-ui-aria="編集を初期化"><i data-lucide="rotate-ccw"></i></button>
+        <button id="fit" title="全体を表示" aria-label="全体を表示" data-ui-title="全体を表示" data-ui-aria="全体を表示"><i data-lucide="focus"></i></button>
       </div>
       <p id="compatibility" role="status" hidden></p>
-      <p id="zero-snap-hint">移動は0付近で吸着します。矢印キーで微調整できます。</p>
+      <p id="zero-snap-hint" data-ui-text="移動は0付近で吸着します。矢印キーで微調整できます。">移動は0付近で吸着します。矢印キーで微調整できます。</p>
       <div id="sliders"></div>
     </section>
-    <section class="view" aria-label="編集モデル">
+    <section class="view" aria-label="編集モデル" data-ui-aria="編集モデル">
       <div id="viewport"></div>
       <div id="overlap-status" role="status"></div>
       <div id="error" role="alert" hidden></div>
     </section>
   </main>
-  <script type="module" src="./editor.js?v=2c706d4f4980"></script>
+  <script type="module" src="./editor.js?v=69696158003b"></script>
 </body>
 </html>

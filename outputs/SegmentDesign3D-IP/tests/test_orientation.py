@@ -113,7 +113,7 @@ class OrientationInterfaceTests(unittest.TestCase):
             np.testing.assert_array_equal(chart_vertices(app.get("plotly_chart")[0]), orient_points(original, direction))
             ids.add(app.get("plotly_chart")[0].proto.id)
             with patch.object(BackendClient, "register", return_value={"model_id": "a" * 32}) as register, patch.object(BackendClient, "recognize", return_value={"object_name": "object"}), patch.object(BackendClient, "plan", return_value=part_plan()):
-                app.button[0].click().run()
+                app.button(key="prepare_parts").click().run()
             self.assertEqual(register.call_args.args[-1], direction)
             self.assertIn("plan", app.session_state["preparation"])
         self.assertEqual(len(ids), 6)

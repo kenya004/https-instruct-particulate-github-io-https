@@ -3,7 +3,7 @@ import hashlib
 import json
 
 import numpy as np
-import streamlit as st
+from i18n import st
 import plotly.graph_objects as go
 
 from capping import METHOD, TRIANGULATIONS, cap_parts, capped_payloads, cut_loop_catalog, export_capped_glb, export_capped_npz

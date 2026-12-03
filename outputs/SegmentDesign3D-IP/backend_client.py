@@ -48,6 +48,9 @@ class BackendClient:
     def plan(self, model_id: str, edit_request: str) -> dict:
         return self._request("POST", f"/models/{model_id}/parts", json={"edit_request": edit_request})
 
+    def translate(self, texts: list[str]) -> dict:
+        return self._request("POST", "/ui/translate", json={"texts": texts})
+
     def segment(self, model_id: str, plan_id: str, options: dict) -> dict:
         return self._request("POST", f"/models/{model_id}/plans/{plan_id}/segment", json=options)
 

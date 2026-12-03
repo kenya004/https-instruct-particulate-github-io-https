@@ -125,7 +125,7 @@ class EditingInterfaceTests(unittest.TestCase):
         app.get("file_uploader")[0].set_value(("input.glb", artifacts["parts.glb"], "model/gltf-binary")).run()
         app.text_area[0].set_value("Make the handle longer.").run()
         with patch.object(BackendClient, "register", return_value={"model_id": "a" * 32}), patch.object(BackendClient, "recognize", return_value={"object_name": "object"}), patch.object(BackendClient, "plan", return_value=part_plan()):
-            app.button[0].click().run()
+            app.button(key="prepare_parts").click().run()
         with patch.object(BackendClient, "segment", return_value=manifest), patch.object(BackendClient, "download_artifact", side_effect=lambda result, name: artifacts[name]):
             app.button(key="segment").click().run()
         self.assertEqual(len(app.exception), 0)

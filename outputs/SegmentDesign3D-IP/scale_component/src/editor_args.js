@@ -53,6 +53,8 @@ export function normalizeEditorArgs(value) {
     connections: Array.isArray(rawLayout.connections) ? rawLayout.connections : [],
     attachments: Array.isArray(rawLayout.attachments) ? rawLayout.attachments : [] };
   return { ...args, scales, offsets, movement, layout,
+    ui_language: args.ui_language === 'en' ? 'en' : 'ja',
+    ui_translations: record(args.ui_translations),
     edit_controls: editControls, controls_key: JSON.stringify(editControls),
     blending: normalizeBlending(args.blending, args.parts),
     solid_connections: normalizeSolidConnections(args.solid_connections, args.parts, args.source_key),

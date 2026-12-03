@@ -15,6 +15,7 @@ from .ccs_postprocessing import CCSOptions, refine_saved_segmentation
 from .planning import normalize_edit_request, plan_registered_model
 from .segmentation import ARTIFACTS, InstructParticulateSegmenter, SegmentationOptions, artifact_path, segment_registered_model
 from .store import ModelStore, error_details, utc_now, write_json
+from .ui_translation import translate_ui_texts
 
 
 MAX_UPLOAD_BYTES = 100 * 1024 * 1024
@@ -37,6 +38,11 @@ class CCSRequest(BaseModel):
 
 class BoundaryRequest(BaseModel):
     model_config = {"extra": "forbid"}
+
+
+class TranslationRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    texts: list[str] = Field(min_length=1, max_length=32)
 
 
 def create_app(settings: core.Settings | None = None, *, models_root: Path | None = None, planner_model: str | None = None, segmentation_runner=None) -> FastAPI:
@@ -69,7 +75,18 @@ def create_app(settings: core.Settings | None = None, *, models_root: Path | Non
     @app.get("/health")
     def health():
         return {"status": "alive", "service": "ip-preparation", "recognition_model": app.state.settings.model, "planner_model": app.state.planner_model,
-                "features": {"auto_orientation": True}}
+                "features": {"auto_orientation": True, "ui_translation": True}}
+
+    @app.post("/ui/translate")
+    def translate(request: TranslationRequest):
+        if any(not s.strip() or len(s) > 4000 for s in request.texts) or sum(map(len, request.texts)) > 60000:
+            raise HTTPException(422, "UI translation text is empty or too long.")
+        try:
+            return translate_ui_texts(request.texts, model=app.state.planner_model)
+        except core.SetupError as error:
+            raise HTTPException(503, str(error)) from None
+        except core.VLMError as error:
+            raise HTTPException(502, error_details(error)) from None
 
     @app.post("/models", status_code=201)
     def register(file: UploadFile = File(...), edit_request: str = Form(...), up_dir: str = Form("+Z"), auto_orient: bool = Form(False)):
